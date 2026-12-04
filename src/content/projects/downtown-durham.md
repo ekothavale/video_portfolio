@@ -1,7 +1,7 @@
 ---
 title: Downtown Durham
 dek: A short expose on things to do in downtown Durham, NC
-date: 2026-09-14
+date: 2026-10-23
 outlet: Independent
 role: [Producer, Camera, Editor]
 duration: "0:53"
@@ -9,9 +9,9 @@ video:
   # Sample video (Big Buck Bunny, CC-BY Blender Foundation). Replace with your own ID.
   provider: youtube
   id: -qyMRKgtlv8
-poster: ../../assets/posters/night-shift.jpg
+poster: ../../assets/posters/downtown-durham.png
 posterAlt: Sodium lights along a lock wall reflected in dark river water.
-preview: /previews/night-shift.mp4
+#preview: /previews/night-shift.mp4
 collaborators:
   - { name: Collaborator Name, role: Field audio }
   - { name: Collaborator Name, role: Story editor }

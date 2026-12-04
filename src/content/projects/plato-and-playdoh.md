@@ -1,7 +1,7 @@
 ---
 title: Plato and Play Doh - Duke Philosophy Club
 dek: An interview with Aaron Siminou, the founder and president of Duke's premier philosophy club - Plato and PlayDoh
-date: 2025-06-21
+date: 2026-10-1
 outlet: Independent
 role: [Director, Camera, Editor]
 duration: "7:53"

@@ -1,14 +1,14 @@
 ---
 title: Duke's Hidden Gem
 dek: A short story about one of Duke University's best classes.
-date: 2025-06-21
+date: 2026-10-16
 outlet: Independent
 role: [Director, Camera, Editor]
 duration: "0:40"
 video:
   provider: youtube
   id: TVYSWKgCK4E
-poster: ../../assets/posters/seed-library.jpg
+poster: ../../assets/posters/hidden-gem.png
 posterAlt: Wooden card catalog drawers with brass label holders.
 #awards:
 #  - Official selection, Placeholder Short Doc Festival
