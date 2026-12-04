@@ -2,7 +2,7 @@
 title: Downtown Durham
 dek: A short expose on things to do in downtown Durham, NC
 date: 2026-09-14
-outlet: Ethan Kothavale Media
+outlet: Independent
 role: [Producer, Camera, Editor]
 duration: "0:53"
 video:
@@ -15,9 +15,9 @@ preview: /previews/night-shift.mp4
 collaborators:
   - { name: Collaborator Name, role: Field audio }
   - { name: Collaborator Name, role: Story editor }
-awards:
-  - Regional Edward R. Murrow Award, Feature (placeholder)
-originalUrl: https://example.com/night-shift
+#awards:
+#  - Regional Edward R. Murrow Award, Feature (placeholder)
+# originalUrl: https://example.com/night-shift
 featured: true
 ---
 
@@ -30,4 +30,4 @@ text carries **your** part in it.
 
 ## Process
 
-Shot on iPhone and edited on iMovie.
+Shot on iPhone 15 and edited on iMovie.
