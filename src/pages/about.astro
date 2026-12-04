@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site';
+---
+
+<BaseLayout title="About" description={`About ${site.name}, video journalist.`}>
+  <div class="wrap about">
+    <h1>About</h1>
+    <div class="prose">
+      <p>
+        Write two or three short paragraphs here: what kinds of stories you make, where
+        you've been published, and what you do on a piece (report, shoot, cut, or all three).
+      </p>
+      <p>
+        Editors skim this page for beats, regions and availability, so say plainly whether
+        you take freelance commissions and where you're based ({site.location}).
+      </p>
+      <p>
+        Reach me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: 2rem;
+    padding-top: clamp(2rem, 5vw, 4rem);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+  }
+</style>

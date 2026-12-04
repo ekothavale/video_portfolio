@@ -1,0 +1,193 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import { getProjects, formatDate, type Project } from '../../lib/projects';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      prev: projects[i - 1],
+      next: projects[i + 1],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev?: Project;
+  next?: Project;
+}
+
+const { project, prev, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+
+// 1200×630 crop of the poster for link previews in Slack, iMessage, social.
+const og = await getImage({ src: d.poster, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+---
+
+<BaseLayout title={d.title} description={d.dek} ogImage={og.src} ogType="video.other">
+  <article>
+    <div class="wrap">
+      <VideoPlayer project={project} />
+    </div>
+
+    <header class="head wrap">
+      <h1>{d.title}</h1>
+      <p class="dek">{d.dek}</p>
+    </header>
+
+    <div class="body wrap">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside aria-label="Credits">
+        <dl>
+          <div><dt>Published</dt><dd>{d.outlet}<br /><time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time></dd></div>
+          <div><dt>Running time</dt><dd>{d.duration}</dd></div>
+          <div><dt>My role</dt><dd>{d.role.join(', ')}</dd></div>
+          {d.collaborators.length > 0 && (
+            <div>
+              <dt>With</dt>
+              <dd>
+                <ul>{d.collaborators.map((c) => <li>{c.name}, {c.role.toLowerCase()}</li>)}</ul>
+              </dd>
+            </div>
+          )}
+          {d.awards.length > 0 && (
+            <div>
+              <dt>Recognition</dt>
+              <dd><ul>{d.awards.map((a) => <li>{a}</li>)}</ul></dd>
+            </div>
+          )}
+        </dl>
+        {d.originalUrl && <a class="original" href={d.originalUrl}>See it at {d.outlet}</a>}
+      </aside>
+    </div>
+  </article>
+
+  {(prev || next) && (
+    <nav class="pager wrap" aria-label="More work">
+      {prev ? <a rel="prev" href={withBase(`/work/${prev.id}/`)}><span>Previous</span>{prev.data.title}</a> : <span />}
+      {next && <a rel="next" href={withBase(`/work/${next.id}/`)}><span>Next</span>{next.data.title}</a>}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  .dek {
+    margin: 0;
+    max-width: var(--measure);
+    font-family: var(--font-prose);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  aside {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--bar);
+    font-size: 0.9375rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+
+  dd ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .original {
+    font-weight: 600;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: clamp(3rem, 8vw, 6rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .pager a {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 22rem;
+    text-decoration: none;
+    font-weight: 750;
+    font-stretch: 85%;
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+
+  .pager a:hover {
+    text-decoration: underline;
+  }
+
+  .pager a[rel='next'] {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  .pager span {
+    color: var(--muted);
+    font-weight: 500;
+    font-stretch: 100%;
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 52rem) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+    aside {
+      position: static;
+    }
+  }
+</style>

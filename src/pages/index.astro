@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+import { site } from '../site';
+
+const projects = await getProjects();
+const [lead, ...rest] = projects;
+---
+
+<BaseLayout>
+  <section class="intro wrap">
+    <h1 class="visually-hidden">{site.name}</h1>
+    <p>{site.tagline}</p>
+  </section>
+
+  {lead ? (
+    <div class="work wrap">
+      <ProjectCard project={lead} featured />
+      {rest.length > 0 && (
+        <div class="grid">
+          {rest.map((project) => <ProjectCard project={project} />)}
+        </div>
+      )}
+    </div>
+  ) : (
+    <p class="wrap empty">Add a Markdown file to src/content/projects/ to publish your first piece.</p>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-block: clamp(1.5rem, 5vw, 4rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .intro p {
+    margin: 0;
+    max-width: 30ch;
+    font-family: var(--font-prose);
+    font-size: var(--step-3);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .work {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+</style>

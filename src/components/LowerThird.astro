@@ -1,0 +1,93 @@
+---
+/**
+ * A broadcast-style lower third: a solid title bar with a smaller
+ * secondary bar underneath. Sits over the bottom-left of a poster frame.
+ */
+interface Props {
+  title: string;
+  sub: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  size?: 'lg' | 'md';
+  /** Wipe the bars in on load. Use once per page at most. */
+  animate?: boolean;
+}
+
+const { title, sub, as: Tag = 'h2', size = 'md', animate = false } = Astro.props;
+---
+
+<div class:list={['lower-third', size, { animate }]}>
+  <Tag class="title">{title}</Tag>
+  <p class="sub">{sub}</p>
+</div>
+
+<style>
+  .lower-third {
+    position: absolute;
+    left: 0;
+    bottom: 8%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 86%;
+    pointer-events: none;
+  }
+
+  .title,
+  .sub {
+    margin: 0;
+    padding: 0.35em 0.7em 0.4em;
+  }
+
+  .title {
+    background: var(--bar);
+    color: var(--bar-ink);
+    font-weight: 750;
+    font-stretch: 82%;
+    line-height: 1.05;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  .sub {
+    background: var(--sub-bar);
+    color: var(--sub-bar-ink);
+    font-weight: 500;
+    font-stretch: 100%;
+    line-height: 1.2;
+    margin-left: 0.9em;
+  }
+
+  .md .title {
+    font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.5rem);
+  }
+  .md .sub {
+    font-size: var(--step--1);
+  }
+
+  .lg .title {
+    font-size: var(--step-3);
+    padding-inline: 0.55em;
+  }
+  .lg .sub {
+    font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1.0625rem);
+  }
+
+  /* The page's single orchestrated moment: bars wipe in from the left,
+     the way a graphics operator would take them to air. */
+  .animate .title,
+  .animate .sub {
+    animation: wipe 520ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  .animate .sub {
+    animation-delay: 160ms;
+  }
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+</style>

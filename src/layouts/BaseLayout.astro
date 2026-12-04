@@ -1,0 +1,125 @@
+---
+// Fonts are self-hosted via Fontsource: no third-party requests, no layout shift from a slow CDN.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '../styles/global.css';
+import { site } from '../site';
+import { withBase, stripBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative URL of the social preview image. */
+  ogImage?: string;
+  ogType?: 'website' | 'video.other';
+}
+
+const { title, description = site.description, ogImage, ogType = 'website' } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const path = stripBase(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="site-name" href={withBase('/')}>{site.name}</a>
+      <nav aria-label="Main">
+        <a href={withBase('/')} aria-current={path === '/' || path.startsWith('/work') ? 'page' : undefined}>Work</a>
+        <a href={withBase('/about/')} aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer wrap">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <ul>
+        {site.links.map((l) => <li><a href={l.href} rel="me">{l.label}</a></li>)}
+      </ul>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .site-name {
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: var(--step-1);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  nav a[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--bar);
+  }
+
+  main {
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2rem 3rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .site-footer ul {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="Page not found">
+  <div class="wrap notfound">
+    <h1>That page isn't here</h1>
+    <p>It may have moved when the portfolio was reorganized. <a href={withBase('/')}>Browse all work</a>.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: grid;
+    gap: 1rem;
+    padding-top: clamp(3rem, 8vw, 6rem);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  p {
+    margin: 0;
+    font-family: var(--font-prose);
+    font-size: var(--step-1);
+  }
+</style>

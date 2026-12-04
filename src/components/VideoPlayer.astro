@@ -1,0 +1,127 @@
+---
+/**
+ * Click-to-load player. Shows an optimized poster with a play button;
+ * the third-party player (and its JS, cookies, and weight) only loads
+ * after someone presses play.
+ */
+import { Image } from 'astro:assets';
+import { embedUrl, type Project } from '../lib/projects';
+import { withBase } from '../lib/url';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, video, poster, posterAlt, duration } = project.data;
+const src = embedUrl(video);
+---
+
+<div class="player" data-embed={src ?? undefined} data-file={video.provider === 'file' ? withBase(video.id) : undefined} data-title={title}>
+  <button type="button" class="start" aria-label={`Play ${title} (${duration})`}>
+    <Image src={poster} alt={posterAlt} widths={[800, 1280, 1920]} sizes="(min-width: 78rem) 78rem, 100vw" loading="eager" fetchpriority="high" />
+    <span class="play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg>
+      <span class="label">Play</span>
+      <span class="time">{duration}</span>
+    </span>
+  </button>
+  {src && (
+    <noscript>
+      <a href={src}>Watch {title}</a>
+    </noscript>
+  )}
+</div>
+
+<style>
+  .player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .start {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .start:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .start img,
+  .player :global(iframe),
+  .player :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+
+  .play {
+    position: absolute;
+    left: 0;
+    bottom: 8%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.9rem;
+    background: var(--bar);
+    color: var(--bar-ink);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: var(--step-1);
+    transition: padding 160ms ease;
+  }
+
+  .time {
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .start:is(:hover, :focus-visible) .play {
+    padding-right: 1.5rem;
+  }
+
+  noscript a {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: var(--surface);
+    padding: 0.5rem 0.75rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.player').forEach((player) => {
+    const button = player.querySelector('button');
+    button?.addEventListener('click', () => {
+      const { embed, file, title } = player.dataset;
+      let el: HTMLElement;
+      if (file) {
+        const video = document.createElement('video');
+        video.src = file;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        el = video;
+      } else if (embed) {
+        const iframe = document.createElement('iframe');
+        iframe.src = embed;
+        iframe.title = title ?? 'Video player';
+        iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+        iframe.allowFullscreen = true;
+        el = iframe;
+      } else {
+        return;
+      }
+      button.replaceWith(el);
+      el.focus();
+    });
+  });
+</script>

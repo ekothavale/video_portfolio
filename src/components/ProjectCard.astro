@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets';
+import LowerThird from './LowerThird.astro';
+import type { Project } from '../lib/projects';
+import { withBase } from '../lib/url';
+
+interface Props {
+  project: Project;
+  featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+// The poster's alt is left empty here because the lower third already
+// names the link; posterAlt is used on the project page instead.
+const { title, dek, date, outlet, role, duration, poster, preview } = project.data;
+const href = withBase(`/work/${project.id}/`);
+---
+
+<article class:list={['card', { featured }]}>
+  <a class="frame" href={href}>
+    <Image
+      src={poster}
+      alt=""
+      widths={featured ? [800, 1280, 1920] : [640, 960, 1280]}
+      sizes={featured ? '(min-width: 78rem) 78rem, 100vw' : '(min-width: 52rem) 38rem, 100vw'}
+      loading={featured ? 'eager' : 'lazy'}
+      fetchpriority={featured ? 'high' : undefined}
+    />
+    {preview && <video class="preview" src={withBase(preview)} muted loop playsinline preload="none" aria-hidden="true" />}
+    <LowerThird title={title} sub={`${outlet}, ${date.getUTCFullYear()}`} size={featured ? 'lg' : 'md'} animate={featured} />
+  </a>
+  <div class="meta">
+    <p class="dek">{dek}</p>
+    <p class="facts">
+      <span class="duration">{duration}</span>
+      <span>{role.join(', ')}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .frame img,
+  .preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview {
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  .frame:is(:hover, :focus-visible) .preview.playing {
+    opacity: 1;
+  }
+
+  .meta {
+    display: grid;
+    gap: 0.4rem;
+    max-width: var(--measure);
+  }
+
+  .dek {
+    margin: 0;
+    font-family: var(--font-prose);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .duration {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .featured .meta {
+    grid-template-columns: minmax(0, var(--measure)) auto;
+    max-width: none;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 3rem;
+  }
+
+  .featured .dek {
+    font-size: var(--step-1);
+  }
+
+  @media (max-width: 52rem) {
+    .featured .meta {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Play the silent preview loop on hover/focus, only for people who
+  // haven't asked for reduced motion. Videos load on first hover.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLAnchorElement>('.frame').forEach((frame) => {
+    const video = frame.querySelector<HTMLVideoElement>('.preview');
+    if (!video) return;
+    const start = () => {
+      if (reduce.matches) return;
+      video.play().then(() => video.classList.add('playing')).catch(() => {});
+    };
+    const stop = () => {
+      video.pause();
+      video.classList.remove('playing');
+    };
+    frame.addEventListener('pointerenter', start);
+    frame.addEventListener('focus', start);
+    frame.addEventListener('pointerleave', stop);
+    frame.addEventListener('blur', stop);
+  });
+</script>
