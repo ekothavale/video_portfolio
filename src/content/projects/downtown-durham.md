@@ -18,7 +18,7 @@ collaborators:
 #awards:
 #  - Regional Edward R. Murrow Award, Feature (placeholder)
 # originalUrl: https://example.com/night-shift
-featured: true
+#featured: true
 ---
 
 Replace this with the story behind the piece. Editors read this part: why the

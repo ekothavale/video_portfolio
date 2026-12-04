@@ -10,6 +10,7 @@ video:
   id: oJZS306DuIo
 poster: ../../assets/posters/basketball-duke.png
 posterAlt: Wooden card catalog drawers with brass label holders.
+featured: true
 #awards:
 #  - Official selection, Placeholder Short Doc Festival
 ---
