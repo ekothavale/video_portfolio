@@ -8,7 +8,7 @@ duration: "7:53"
 video:
   provider: youtube
   id: XAVoR_f65yw
-poster: ../../assets/posters/plato-and-playdoh.jpg
+poster: ../../assets/posters/plato-and-playdoh.png
 posterAlt: Wooden card catalog drawers with brass label holders.
 #awards:
 #  - Official selection, Placeholder Short Doc Festival
