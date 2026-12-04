@@ -1,11 +1,11 @@
 // Everything that identifies you lives here, so the templates stay generic.
 export const site = {
-  name: 'Your Name',
+  name: 'Ethan Kothavale',
   // One line that says what you make. Shown under your name on the home page.
-  tagline: 'Short documentary and video journalism about work, places and the people who keep them running.',
-  description: 'Portfolio of short-form video journalism by Your Name.',
-  email: 'you@example.com',
-  location: 'City, State',
+  tagline: 'Happenings around Duke University',
+  description: 'Portfolio of short-form video journalism by Ethan Kothavale.',
+  email: 'ekothavale@gmail.com',
+  location: 'Durham, NC',
   links: [
     { label: 'Instagram', href: 'https://instagram.com/' },
     { label: 'LinkedIn', href: 'https://linkedin.com/' },
